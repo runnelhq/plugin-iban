@@ -58,59 +58,69 @@ func outputFields(in runnel.Fields, c validateFieldConfig) runnel.Fields {
 
 // validateRecords checks the IBAN in a field of every record.
 func validateRecords(ctx context.Context, s *runnel.Stream, c validateFieldConfig) error {
-	added := len(c.addedFields())
 	for {
 		b, ok, err := s.Next(ctx)
 		if err != nil || !ok {
 			return err
 		}
-		at := b.Fields.Index(c.Field)
-		if at < 0 {
-			return fmt.Errorf("field %q is not in the records", c.Field)
-		}
-		var valid, invalid, errs [][]any
-		for _, row := range b.Rows {
-			text := valueText(row[at])
-			if strings.TrimSpace(text) == "" && c.AllowEmpty {
-				valid = append(valid, append(row, make([]any, added)...))
-				continue
-			}
-			i, err := iban.Parse(text)
-			if err != nil {
-				if c.Invalid != "" {
-					invalid = append(invalid, row)
-				} else {
-					errs = append(errs, runnel.ErrorRow(row, "invalid IBAN: "+err.Error(), c.Field))
-				}
-				continue
-			}
-			switch c.Format {
-			case "", "electronic":
-				row[at] = i.IBAN
-			case "print":
-				row[at] = i.Formatted()
-			}
-			if c.CountryField != "" {
-				row = append(row, i.Country)
-			}
-			if c.BankCodeField != "" {
-				row = append(row, i.BankCode)
-			}
-			if c.BranchCodeField != "" {
-				row = append(row, nullIfEmpty(i.BranchCode))
-			}
-			valid = append(valid, row)
-		}
-		if err := s.Emit(ctx, runnel.ToMain, outputFields(b.Fields, c), valid); err != nil {
-			return err
-		}
-		if err := s.Emit(ctx, c.Invalid, b.Fields, invalid); err != nil {
-			return err
-		}
-		if err := s.Emit(ctx, runnel.ToError, runnel.ErrorFields(b.Fields), errs); err != nil {
+		if err := validateBatch(ctx, s, c, b); err != nil {
 			return err
 		}
 	}
+}
+
+// validateBatch checks the records of a batch and emits them to the data links, the
+// transform in invalid or the error link.
+func validateBatch(ctx context.Context, s *runnel.Stream, c validateFieldConfig, b runnel.Batch) error {
+	at := b.Fields.Index(c.Field)
+	if at < 0 {
+		return fmt.Errorf("field %q is not in the records", c.Field)
+	}
+	added := len(c.addedFields())
+	var valid, invalid, errs [][]any
+	for _, row := range b.Rows {
+		text := valueText(row[at])
+		if strings.TrimSpace(text) == "" && c.AllowEmpty {
+			valid = append(valid, append(row, make([]any, added)...))
+			continue
+		}
+		i, err := iban.Parse(text)
+		switch {
+		case err == nil:
+			valid = append(valid, validRow(row, at, i, c))
+		case c.Invalid != "":
+			invalid = append(invalid, row)
+		default:
+			errs = append(errs, runnel.ErrorRow(row, "invalid IBAN: "+err.Error(), c.Field))
+		}
+	}
+	if err := s.Emit(ctx, runnel.ToMain, outputFields(b.Fields, c), valid); err != nil {
+		return err
+	}
+	if err := s.Emit(ctx, c.Invalid, b.Fields, invalid); err != nil {
+		return err
+	}
+	return s.Emit(ctx, runnel.ToError, runnel.ErrorFields(b.Fields), errs)
+}
+
+// validRow writes the IBAN as format says and appends the new fields.
+func validRow(row []any, at int, i iban.IBAN, c validateFieldConfig) []any {
+	switch c.Format {
+	case "", "electronic":
+		row[at] = i.IBAN
+	case "print":
+		row[at] = i.Formatted()
+	}
+	if c.CountryField != "" {
+		row = append(row, i.Country)
+	}
+	if c.BankCodeField != "" {
+		row = append(row, i.BankCode)
+	}
+	if c.BranchCodeField != "" {
+		row = append(row, nullIfEmpty(i.BranchCode))
+	}
+	return row
 }
 
 func valueText(v any) string {
