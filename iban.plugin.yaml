@@ -1,7 +1,7 @@
 kind: Plugin
 apiVersion: runnel/v1
-name: iban
-version: 0.3.0
+version: 0.4.0
+requires: ">=1.0"            # oldest Runnel the plugin works with (file layout of ADR 0032)
 description: Checks IBANs and BICs and builds IBANs
 namespace: iban
 executable:

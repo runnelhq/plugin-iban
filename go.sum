@@ -1,2 +1,2 @@
-github.com/runnelhq/sdk-go v0.3.0 h1:F3t8LEsJRm56gJ8Hd+M0kLjqX5SGB+oMM5TGVB+Uv/M=
-github.com/runnelhq/sdk-go v0.3.0/go.mod h1:Ni+evLRnHbO1hmfm9Kd8lO/w4sxQ6Wd1EK+cCLulvuw=
+github.com/runnelhq/sdk-go v0.3.1-0.20261208141330-47f38a371fdf h1:C4MuqSiR9fUQforxN6m8Xy7p79UTfVvLr0fgOapmIwA=
+github.com/runnelhq/sdk-go v0.3.1-0.20261208141330-47f38a371fdf/go.mod h1:Ni+evLRnHbO1hmfm9Kd8lO/w4sxQ6Wd1EK+cCLulvuw=
