@@ -13,8 +13,8 @@ import (
 	"github.com/runnelhq/plugin-iban/internal/iban"
 )
 
-// version must match version in plugin.yaml (checked by a test).
-const version = "0.3.0"
+// version must match version in iban.plugin.yaml (checked by a test).
+const version = "0.4.0"
 
 type validateConfig struct {
 	IBAN          string `json:"iban" doc:"The IBAN to check; spaces, hyphens and small letters are allowed, e.g. DE89 3704 0044 0532 0130 00" schema:"required,example=DE89370400440532013000"`

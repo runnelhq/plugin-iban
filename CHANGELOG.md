@@ -1,5 +1,19 @@
 # Änderungen
 
+## v0.4.0 (unveröffentlicht)
+
+### Bruch
+
+- Dateien nach ADR 0032 von Runnel: Die Datei des Plugins heißt `iban.plugin.yaml` statt `plugin.yaml` und hat kein
+  Feld `name` mehr (der Name ist der Dateiname). Das Archiv enthält `iban/iban.plugin.yaml`; der Ordner `iban/` kann an
+  beliebiger Stelle im Projekt liegen (Vorschlag `plugins/`). Das Plugin braucht damit Runnel 1.0 oder neuer
+  (`requires: ">=1.0"`); ältere Versionen finden es nicht. Beim Update den alten Ordner ganz ersetzen und neu
+  freigeben.
+
+### Neu
+
+- SDK `v0.4.0`.
+
 ## v0.3.0 (2026-11-26)
 
 - Referenz für alle Bausteine (SDK `v0.3.0`, Runnel ab E15b): Ergebnis von `iban.validate`, `iban.validate-bic` und

@@ -110,22 +110,21 @@ func TestCreate(t *testing.T) {
 }
 
 func TestVersionMatchesPluginYAML(t *testing.T) {
-	data, err := os.ReadFile("plugin.yaml")
+	data, err := os.ReadFile("iban.plugin.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
 	m := regexp.MustCompile(`(?m)^version:\s*(\S+)`).FindSubmatch(data)
 	if m == nil || string(m[1]) != version {
-		t.Errorf("plugin.yaml has version %q, the program %q", m, version)
+		t.Errorf("iban.plugin.yaml has version %q, the program %q", m, version)
 	}
 }
 
 // TestWithRunnel runs the plugin in workflows of Runnel (needs RUNNEL_BIN).
 func TestWithRunnel(t *testing.T) {
-	p := runneltest.NewProject(t, ".", "plugin.yaml")
+	p := runneltest.NewProject(t, ".", "iban.plugin.yaml")
 	p.WriteFile("workflows/check.workflow.yaml", `kind: Workflow
 apiVersion: runnel/v1
-name: check
 parameters:
   - name: IBAN
 outputs:
@@ -158,7 +157,6 @@ links:
 	// Runnel checks required fields against the schema from describe before the run.
 	p.WriteFile("workflows/missing.workflow.yaml", `kind: Workflow
 apiVersion: runnel/v1
-name: missing
 actions:
   - id: start
     type: core.start

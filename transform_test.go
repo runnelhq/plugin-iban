@@ -74,11 +74,10 @@ func TestValidateInit(t *testing.T) {
 
 // TestPipelineWithRunnel checks IBANs of a CSV file in a pipeline of Runnel (needs RUNNEL_BIN).
 func TestPipelineWithRunnel(t *testing.T) {
-	p := runneltest.NewProject(t, ".", "plugin.yaml")
+	p := runneltest.NewProject(t, ".", "iban.plugin.yaml")
 	p.WriteFile("accounts.csv", "id,iban\n1,DE89 3704 0044 0532 0130 00\n2,DE89370400440532013001\n3,GB29NWBK60161331926819\n")
 	p.WriteFile("pipelines/check.pipeline.yaml", `kind: Pipeline
 apiVersion: runnel/v1
-name: check
 transforms:
   - id: read
     type: csv.input

@@ -9,12 +9,14 @@ gesendet, es braucht keine Connection.
 | Namensraum | `iban` |
 | Actions | `iban.validate`, `iban.validate-bic`, `iban.create` |
 | Transforms | `iban.validate` (mit Fehler-Link, `copies` möglich) |
-| Runnel | Actions ab S49c, Transform ab S50b; Referenz (Ergebnis, Fehler) in Katalog und Hilfe ab E15b |
+| Runnel | ab 1.0 (Dateien und Namen nach ADR 0032, `requires: ">=1.0"`); bis Version 0.3.0 des Plugins auch die Vorabversionen davor |
 | Lizenz | MIT |
 
 ## Installieren
 
-Das Plugin gehört in den Ordner `plugins/` eines Runnel-Projekts. Runnel startet es erst, wenn es auf dem Rechner für
+Das Plugin ist ein Ordner `iban/` mit der Datei `iban.plugin.yaml` in einem Runnel-Projekt; wo der Ordner liegt, ist
+frei, Vorschlag ist `plugins/`. Es braucht Runnel 1.0 oder neuer (`requires: ">=1.0"`): Ältere Versionen suchen noch
+`plugin.yaml` und finden das Plugin nicht. Runnel startet es erst, wenn es auf dem Rechner für
 dieses Projekt freigegeben ist. Beispiel unter Windows mit dem Projekt `D:\flows`:
 
 **1. Archiv laden und prüfen.** Von den [Releases](https://github.com/runnelhq/plugin-iban/releases) das Archiv für das
@@ -25,22 +27,22 @@ System laden, dazu `SHA256SUMS`:
 | Windows (x64) | `runnel-plugin-iban_<version>_windows_amd64.zip` |
 | Linux (x64) | `runnel-plugin-iban_<version>_linux_amd64.zip` |
 
-Das sind die Systeme, für die es Runnel gibt. Das Archiv eines anderen Systems hilft nicht: Die `plugin.yaml`
+Das sind die Systeme, für die es Runnel gibt. Das Archiv eines anderen Systems hilft nicht: Die `iban.plugin.yaml`
 darin nennt nur das Programm ihres Systems.
 
 ```powershell
-Get-FileHash .\runnel-plugin-iban_0.3.0_windows_amd64.zip -Algorithm SHA256
+Get-FileHash .\runnel-plugin-iban_0.4.0_windows_amd64.zip -Algorithm SHA256
 # muss mit der Zeile in SHA256SUMS übereinstimmen
 ```
 
 Wer mehr Sicherheit will, prüft zusätzlich die Herkunft mit der GitHub-CLI:
-`gh attestation verify runnel-plugin-iban_0.3.0_windows_amd64.zip --repo runnelhq/plugin-iban`. Zu jedem Archiv gibt
+`gh attestation verify runnel-plugin-iban_0.4.0_windows_amd64.zip --repo runnelhq/plugin-iban`. Zu jedem Archiv gibt
 es eine SBOM (`.cdx.json`, CycloneDX) mit allen eingebauten Komponenten und ihren Lizenzen.
 
-**2. In das Projekt entpacken,** sodass `plugins/iban/plugin.yaml` entsteht:
+**2. In das Projekt entpacken,** sodass `plugins/iban/iban.plugin.yaml` entsteht:
 
 ```powershell
-Expand-Archive .\runnel-plugin-iban_0.3.0_windows_amd64.zip -DestinationPath D:\flows\plugins
+Expand-Archive .\runnel-plugin-iban_0.4.0_windows_amd64.zip -DestinationPath D:\flows\plugins
 ```
 
 ```text
@@ -48,7 +50,7 @@ D:\flows\
 ├─ project.yaml
 └─ plugins\
    └─ iban\
-      ├─ plugin.yaml
+      ├─ iban.plugin.yaml
       ├─ README.md            # diese Anleitung, im Editor lesbar
       ├─ bin\iban.exe
       ├─ LICENSE
@@ -190,11 +192,11 @@ das Plugin rechnet nach dem Standardverfahren. Für solche Konten die IBAN von d
 | Benchmarks | `make bench` |
 | Release-Archive | `make dist` → `dist/*.zip` mit erzeugten `THIRD_PARTY_NOTICES`, je Archiv eine SBOM (`*.cdx.json`, CycloneDX) und `dist/SHA256SUMS`; scheitert, wenn eine Abhängigkeit keine oder keine erlaubte Lizenz hat (MIT, BSD-2/3-Clause, Apache-2.0, ISC) |
 | Lizenzhinweise ansehen | `make notices` |
-| Release veröffentlichen | `version` in `plugin.yaml` und `main.go` erhöhen, mergen, dann Tag `v<version>` pushen oder den Workflow „Release“ auf `main` mit der Version starten; er prüft die Version, testet, baut die Archive mit Herkunftsnachweis und legt das GitHub-Release an |
+| Release veröffentlichen | `version` in `iban.plugin.yaml` und `main.go` erhöhen, mergen, dann Tag `v<version>` pushen oder den Workflow „Release“ auf `main` mit der Version starten; er prüft die Version, testet, baut die Archive mit Herkunftsnachweis und legt das GitHub-Release an |
 
-Von Hand im Projekt testen: `make build`, dann `bin/iban` mit `plugin.yaml` nach `plugins/iban/` kopieren und
+Von Hand im Projekt testen: `make build`, dann `bin/iban` mit `iban.plugin.yaml` nach `plugins/iban/` kopieren und
 `runnel plugins trust`.
 
 Das IBAN-Register steht in `internal/iban/registry.go`; zu jedem Land gibt es eine Beispiel-IBAN im Test. Ändert SWIFT
-das Register, dort ergänzen. Die Version in `plugin.yaml` und `version` in `main.go` passen zum Tag (z. B. `v0.3.0`); ein
+das Register, dort ergänzen. Die Version in `iban.plugin.yaml` und `version` in `main.go` passen zum Tag (z. B. `v0.4.0`); ein
 Test prüft das. Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
