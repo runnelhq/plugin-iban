@@ -14,7 +14,7 @@ import (
 )
 
 // version must match version in iban.plugin.yaml (checked by a test).
-const version = "0.4.0"
+const version = "0.5.0"
 
 type validateConfig struct {
 	IBAN          string `json:"iban" doc:"The IBAN to check; spaces, hyphens and small letters are allowed, e.g. DE89 3704 0044 0532 0130 00" schema:"required,example=DE89370400440532013000"`
@@ -69,6 +69,7 @@ func newPlugin() *runnel.Plugin {
 	p := runnel.New("iban", version)
 	runnel.AddAction(p, runnel.Action[validateConfig]{
 		Type:        "iban.validate",
+		Inside:      true, // only computes; runnel test runs it without a mock
 		Label:       "Validate IBAN",
 		Description: "Checks an IBAN (country, length, structure and check digits) and returns its parts",
 		Example:     "type: iban.validate\nwith:\n  iban: ${IBAN}\n  failOnInvalid: true\n",
@@ -91,6 +92,7 @@ func newPlugin() *runnel.Plugin {
 	})
 	runnel.AddTransform(p, runnel.Transform[validateFieldConfig]{
 		Type:         "iban.validate",
+		Inside:       true, // only computes; runnel test runs it without a mock
 		Label:        "Validate IBANs",
 		Description:  "Checks the IBAN in a field of every record; invalid ones go to the error link or a target",
 		Example:      "type: iban.validate\nwith:\n  field: iban\n  format: print\n  bankCodeField: blz\n",
@@ -102,6 +104,7 @@ func newPlugin() *runnel.Plugin {
 	})
 	runnel.AddAction(p, runnel.Action[bicConfig]{
 		Type:        "iban.validate-bic",
+		Inside:      true, // only computes; runnel test runs it without a mock
 		Label:       "Validate BIC",
 		Description: "Checks the form of a BIC (SWIFT code) and returns its parts; whether the bank exists is not checked",
 		Example:     "type: iban.validate-bic\nwith:\n  bic: ${BIC}\n",
@@ -132,6 +135,7 @@ func newPlugin() *runnel.Plugin {
 	})
 	runnel.AddAction(p, runnel.Action[createConfig]{
 		Type:        "iban.create",
+		Inside:      true, // only computes; runnel test runs it without a mock
 		Label:       "Create IBAN",
 		Description: "Builds an IBAN from country and national account number (BBAN) or bank code and account number",
 		Example:     "type: iban.create\nwith:\n  country: DE\n  bankCode: \"37040044\"\n  accountNumber: \"532013000\"\n",

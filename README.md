@@ -31,18 +31,18 @@ Das sind die Systeme, für die es Runnel gibt. Das Archiv eines anderen Systems 
 darin nennt nur das Programm ihres Systems.
 
 ```powershell
-Get-FileHash .\runnel-plugin-iban_0.4.0_windows_amd64.zip -Algorithm SHA256
+Get-FileHash .\runnel-plugin-iban_0.5.0_windows_amd64.zip -Algorithm SHA256
 # muss mit der Zeile in SHA256SUMS übereinstimmen
 ```
 
 Wer mehr Sicherheit will, prüft zusätzlich die Herkunft mit der GitHub-CLI:
-`gh attestation verify runnel-plugin-iban_0.4.0_windows_amd64.zip --repo runnelhq/plugin-iban`. Zu jedem Archiv gibt
+`gh attestation verify runnel-plugin-iban_0.5.0_windows_amd64.zip --repo runnelhq/plugin-iban`. Zu jedem Archiv gibt
 es eine SBOM (`.cdx.json`, CycloneDX) mit allen eingebauten Komponenten und ihren Lizenzen.
 
 **2. In das Projekt entpacken,** sodass `plugins/iban/iban.plugin.yaml` entsteht:
 
 ```powershell
-Expand-Archive .\runnel-plugin-iban_0.4.0_windows_amd64.zip -DestinationPath D:\flows\plugins
+Expand-Archive .\runnel-plugin-iban_0.5.0_windows_amd64.zip -DestinationPath D:\flows\plugins
 ```
 
 ```text

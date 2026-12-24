@@ -154,6 +154,21 @@ links:
 	if code != 1 || !strings.Contains(out, "invalid IBAN: the check digits are wrong") {
 		t.Fatalf("run with invalid IBAN: exit %d\n%s", code, out)
 	}
+	// A test of the workflow (runnel test): the types are Inside, so it runs without a mock.
+	p.WriteFile("tests/check.test.yaml", `kind: Test
+apiVersion: runnel/v1
+workflow: check
+params:
+  IBAN: DE89 3704 0044 0532 0130 00
+expect:
+  status: success
+  outputs:
+    COUNTRY: DE
+    FORMATTED: DE89 3704 0044 0532 0130 00
+`)
+	if out, code := p.Runnel("test", "."); code != 0 || !strings.Contains(out, "1 passed") {
+		t.Fatalf("runnel test: exit %d\n%s", code, out)
+	}
 	// Runnel checks required fields against the schema from describe before the run.
 	p.WriteFile("workflows/missing.workflow.yaml", `kind: Workflow
 apiVersion: runnel/v1
