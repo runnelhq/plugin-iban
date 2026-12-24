@@ -190,6 +190,8 @@ das Plugin rechnet nach dem Standardverfahren. Für solche Konten die IBAN von d
 | Lint (golangci-lint v2.15.0) | `make lint` (ohne passendes golangci-lint: `make bin/tools/golangci-lint lint GOLANGCI_LINT=bin/tools/golangci-lint`) |
 | Fuzzing | `make fuzz FUZZTIME=1m` |
 | Benchmarks | `make bench` |
+| Testabdeckung | `make cover` → `bin/cover.html` (auch über Paketgrenzen; ohne `RUNNEL_BIN` fehlen die Tests gegen Runnel) |
+| Schwachstellen | `make vulncheck` (govulncheck v1.9.0 wie in der CI; Go-Version aus `go.mod`) |
 | Release-Archive | `make dist` → `dist/*.zip` mit erzeugten `THIRD_PARTY_NOTICES`, je Archiv eine SBOM (`*.cdx.json`, CycloneDX) und `dist/SHA256SUMS`; scheitert, wenn eine Abhängigkeit keine oder keine erlaubte Lizenz hat (MIT, BSD-2/3-Clause, Apache-2.0, ISC) |
 | Lizenzhinweise ansehen | `make notices` |
 | Release veröffentlichen | `version` in `iban.plugin.yaml` und `main.go` erhöhen, mergen, dann Tag `v<version>` pushen oder den Workflow „Release“ auf `main` mit der Version starten; er prüft die Version, testet, baut die Archive mit Herkunftsnachweis und legt das GitHub-Release an |
