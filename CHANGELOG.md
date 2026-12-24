@@ -1,6 +1,14 @@
 # Änderungen
 
-## v0.4.0 (unveröffentlicht)
+## v0.5.0 (unveröffentlicht)
+
+### Neu
+
+- Alle Bausteine (`iban.validate` als Action und Transform, `iban.validate-bic`, `iban.create`) melden, dass sie nur
+  rechnen und nichts außerhalb des Laufs lesen oder ändern (SDK `v0.5.0`, `Inside`). `runnel test` (ADR 0033 von
+  Runnel) führt sie deshalb ohne Mock aus; bisher galten sie als „nach außen“ und mussten im Test ersetzt werden.
+
+## v0.4.0 (2026-12-08)
 
 ### Bruch
 
